@@ -1,0 +1,424 @@
+KUBERNETES TUTORIAL PROJECT FLOW (SIMPLIFIED)
+
+---
+
+1. BIG PICTURE
+
+You are moving your application through 3 stages:
+
+1. Local App → Docker Image
+2. Docker Image → Kubernetes (Minikube)
+3. Kubernetes → Running Application
+
+Flow:
+Code → Container → Cluster → Service
+
+---
+
+2. BUILD YOUR APPLICATION
+
+* Create or use an existing app
+* Run it locally to verify it works
+
+Example:
+python app.py
+
+IMPORTANT:
+If it doesn’t work locally, it won’t work in Kubernetes.
+
+---
+
+3. CREATE DOCKER IMAGE
+
+Step 1: Create a Dockerfile
+Step 2: Build image
+
+Command:
+docker build -t kubernetes-test-app:latest .
+
+Step 3: Verify images
+docker images
+
+Step 4: Test container
+docker run -p 5000:5000 kubernetes-test-app:latest
+
+RESULT:
+Your app now runs inside a container.
+
+---
+
+4. START MINIKUBE (KUBERNETES)
+
+Start cluster:
+minikube start
+
+OPTIONAL:
+minikube start --embed-certs
+
+RESULT:
+Local Kubernetes cluster is created.
+
+---
+
+5. LOAD IMAGE INTO MINIKUBE
+
+IMPORTANT:
+Minikube cannot see your local Docker images automatically.
+
+Load image:
+minikube image load kubernetes-test-app:latest
+
+---
+
+6. CREATE DEPLOYMENT YAML
+
+This file defines:
+
+* App image
+* Number of replicas
+* Container configuration
+
+Example structure:
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+name: kubernetes-test-app
+spec:
+replicas: 2
+template:
+spec:
+containers:
+- name: app
+image: kubernetes-test-app:latest
+
+Apply deployment:
+kubectl apply -f deployment.yaml
+
+RESULT:
+Kubernetes creates pods (running containers).
+
+---
+
+7. EXPOSE APPLICATION (SERVICE)
+
+Make app accessible:
+
+minikube service kubernetes-test-app
+
+RESULT:
+Opens app in browser using a generated URL.
+
+---
+
+8. VERIFY CLUSTER
+
+Check resources:
+
+kubectl get pods
+kubectl get nodes
+kubectl get services
+
+---
+
+9. DEBUGGING
+
+Check logs:
+kubectl logs -f <pod-id>
+
+Check services:
+kubectl get endpoints
+kubectl get service
+
+---
+
+10. COMMON ERRORS
+
+ERROR: ImagePullBackOff
+CAUSE: Kubernetes cannot find your image
+
+FIX:
+docker tag kubernetes-test-app:latest <username>/kubernetes-test-app:latest
+docker push <username>/kubernetes-test-app:latest
+
+---
+
+11. TROUBLESHOOTING MINIKUBE NETWORK
+
+If registry access fails:
+
+Option 1: Set proxy
+minikube start --docker-env HTTP_PROXY=[http://proxy:port](http://proxy:port) --docker-env HTTPS_PROXY=[https://proxy:port](https://proxy:port)
+
+Option 2: Unset proxy
+unset HTTP_PROXY
+unset HTTPS_PROXY
+unset NO_PROXY
+
+Check DNS:
+nslookup registry.k8s.io
+
+Reset cluster:
+minikube stop
+minikube delete --all
+
+---
+
+12. ADDING MULTIPLE NODES
+
+minikube start --nodes=2
+
+---
+
+13. LOAD TESTING
+
+Use Postman:
+
+* Collection Runner
+* Performance testing
+* Example: 10 users for 1 minute
+
+---
+
+14. STOP CLUSTER
+
+minikube stop
+
+---
+
+KEY CONCEPTS
+
+Pod:
+Smallest unit in Kubernetes (runs container)
+
+Deployment:
+Manages pods (scaling, updates)
+
+Service:
+Exposes application to users
+
+---
+
+FINAL FLOW SUMMARY
+
+1. Build app
+2. Dockerize
+3. Start Minikube
+4. Load image
+5. Deploy YAML
+6. Expose service
+7. Test & debug
+
+---
+KUBERNETES TUTORIAL PROJECT FLOW (SIMPLIFIED)
+
+---
+
+1. BIG PICTURE
+
+You are moving your application through 3 stages:
+
+1. Local App → Docker Image
+2. Docker Image → Kubernetes (Minikube)
+3. Kubernetes → Running Application
+
+Flow:
+Code → Container → Cluster → Service
+
+---
+
+2. BUILD YOUR APPLICATION
+
+* Create or use an existing app
+* Run it locally to verify it works
+
+Example:
+python app.py
+
+IMPORTANT:
+If it doesn’t work locally, it won’t work in Kubernetes.
+
+---
+
+3. CREATE DOCKER IMAGE
+
+Step 1: Create a Dockerfile
+Step 2: Build image
+
+Command:
+docker build -t kubernetes-test-app:latest .
+
+Step 3: Verify images
+docker images
+
+Step 4: Test container
+docker run -p 5000:5000 kubernetes-test-app:latest
+
+RESULT:
+Your app now runs inside a container.
+
+---
+
+4. START MINIKUBE (KUBERNETES)
+
+Start cluster:
+minikube start
+
+OPTIONAL:
+minikube start --embed-certs
+
+RESULT:
+Local Kubernetes cluster is created.
+
+---
+
+5. LOAD IMAGE INTO MINIKUBE
+
+IMPORTANT:
+Minikube cannot see your local Docker images automatically.
+
+Load image:
+minikube image load kubernetes-test-app:latest
+
+---
+
+6. CREATE DEPLOYMENT YAML
+
+This file defines:
+
+* App image
+* Number of replicas
+* Container configuration
+
+Example structure:
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+name: kubernetes-test-app
+spec:
+replicas: 2
+template:
+spec:
+containers:
+- name: app
+image: kubernetes-test-app:latest
+
+Apply deployment:
+kubectl apply -f deployment.yaml
+
+RESULT:
+Kubernetes creates pods (running containers).
+
+---
+
+7. EXPOSE APPLICATION (SERVICE)
+
+Make app accessible:
+
+minikube service kubernetes-test-app
+
+RESULT:
+Opens app in browser using a generated URL.
+
+---
+
+8. VERIFY CLUSTER
+
+Check resources:
+
+kubectl get pods
+kubectl get nodes
+kubectl get services
+
+---
+
+9. DEBUGGING
+
+Check logs:
+kubectl logs -f <pod-id>
+
+Check services:
+kubectl get endpoints
+kubectl get service
+
+---
+
+10. COMMON ERRORS
+
+ERROR: ImagePullBackOff
+CAUSE: Kubernetes cannot find your image
+
+FIX:
+docker tag kubernetes-test-app:latest <username>/kubernetes-test-app:latest
+docker push <username>/kubernetes-test-app:latest
+
+---
+
+11. TROUBLESHOOTING MINIKUBE NETWORK
+
+If registry access fails:
+
+Option 1: Set proxy
+minikube start --docker-env HTTP_PROXY=[http://proxy:port](http://proxy:port) --docker-env HTTPS_PROXY=[https://proxy:port](https://proxy:port)
+
+Option 2: Unset proxy
+unset HTTP_PROXY
+unset HTTPS_PROXY
+unset NO_PROXY
+
+Check DNS:
+nslookup registry.k8s.io
+
+Reset cluster:
+minikube stop
+minikube delete --all
+
+---
+
+12. ADDING MULTIPLE NODES
+
+minikube start --nodes=2
+
+---
+
+13. LOAD TESTING
+
+Use Postman:
+
+* Collection Runner
+* Performance testing
+* Example: 10 users for 1 minute
+
+---
+
+14. STOP CLUSTER
+
+minikube stop
+
+---
+
+KEY CONCEPTS
+
+Pod:
+Smallest unit in Kubernetes (runs container)
+
+Deployment:
+Manages pods (scaling, updates)
+
+Service:
+Exposes application to users
+
+---
+
+FINAL FLOW SUMMARY
+
+1. Build app
+2. Dockerize
+3. Start Minikube
+4. Load image
+5. Deploy YAML
+6. Expose service
+7. Test & debug
+
+---
